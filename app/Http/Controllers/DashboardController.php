@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Siswa;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -16,11 +17,21 @@ class DashboardController extends Controller
 
         $totalKelas = Siswa::distinct('kelas')->count('kelas');
 
+        $siswaTerbaru = Siswa::latest('id')->take(8)->get();
+
+        $siswaPerKelas = Siswa::query()
+            ->select('kelas', DB::raw('COUNT(*) as total'))
+            ->groupBy('kelas')
+            ->orderBy('kelas')
+            ->pluck('total', 'kelas');
+
         return view('dashboard', compact(
             'totalSiswa',
             'lakiLaki',
             'perempuan',
-            'totalKelas'
+            'totalKelas',
+            'siswaTerbaru',
+            'siswaPerKelas'
         ));
     }
 }
